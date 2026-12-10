@@ -6,9 +6,11 @@ use App\Support\Packages\PackageRegistry;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportServiceProvider;
+use Livewire\Livewire;
 use Luinuxscl\LnxOAuth\Clients\ApiClients;
 use Luinuxscl\LnxOAuth\Console\CreateApiClient;
 use Luinuxscl\LnxOAuth\Http\OAuthHttp;
+use Luinuxscl\LnxOAuth\Livewire\Clients\Index as ClientsIndex;
 use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
 use ReflectionClass;
 
@@ -44,6 +46,7 @@ class LnxOAuthServiceProvider extends ServiceProvider
         ]);
 
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'lnx-oauth');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'lnx-oauth');
 
         // Passport 13 only publishes its migrations and does not load them automatically.
         $passportMigrations = dirname((string) (new ReflectionClass(PassportServiceProvider::class))->getFileName()).'/../database/migrations';
@@ -54,6 +57,10 @@ class LnxOAuthServiceProvider extends ServiceProvider
         ]);
 
         $this->loadRoutesFrom(__DIR__.'/../routes/oauth.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        // Livewire no reconstruye la clase `Index` desde el nombre colapsado.
+        Livewire::component('luinuxscl.lnx-oauth.livewire.clients', ClientsIndex::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([
