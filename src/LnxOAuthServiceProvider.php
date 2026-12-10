@@ -6,6 +6,7 @@ use App\Support\Packages\PackageRegistry;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportServiceProvider;
+use Luinuxscl\LnxOAuth\Http\OAuthHttp;
 use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
 use ReflectionClass;
 
@@ -21,6 +22,8 @@ class LnxOAuthServiceProvider extends ServiceProvider
         $this->app->singleton(ScopeRegistry::class);
 
         Passport::ignoreRoutes();
+
+        $this->app->singleton(OAuthHttp::class);
     }
 
     public function boot(): void
