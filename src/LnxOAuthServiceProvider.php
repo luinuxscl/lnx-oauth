@@ -6,6 +6,7 @@ use App\Support\Packages\PackageRegistry;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportServiceProvider;
+use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
 use ReflectionClass;
 
 /**
@@ -16,6 +17,8 @@ class LnxOAuthServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/lnx-oauth.php', 'lnx-oauth');
+
+        $this->app->singleton(ScopeRegistry::class);
 
         Passport::ignoreRoutes();
     }
@@ -45,5 +48,9 @@ class LnxOAuthServiceProvider extends ServiceProvider
         ]);
 
         $this->loadRoutesFrom(__DIR__.'/../routes/oauth.php');
+
+        $this->app->booted(function (): void {
+            $this->app->make(ScopeRegistry::class)->syncPassportScopes();
+        });
     }
 }
