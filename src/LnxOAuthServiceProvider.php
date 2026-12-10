@@ -3,12 +3,16 @@
 namespace Luinuxscl\LnxOAuth;
 
 use App\Support\Packages\PackageRegistry;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportServiceProvider;
 use Livewire\Livewire;
+use Luinuxscl\LnxOAuth\Auth\NullPersonalTokenResolver;
 use Luinuxscl\LnxOAuth\Clients\ApiClients;
 use Luinuxscl\LnxOAuth\Console\CreateApiClient;
+use Luinuxscl\LnxOAuth\Contracts\PersonalTokenResolver;
+use Luinuxscl\LnxOAuth\Http\Middleware\AuthorizeApi;
 use Luinuxscl\LnxOAuth\Http\OAuthHttp;
 use Luinuxscl\LnxOAuth\Livewire\Clients\Index as ClientsIndex;
 use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
@@ -28,11 +32,14 @@ class LnxOAuthServiceProvider extends ServiceProvider
 
         Passport::ignoreRoutes();
 
+        $this->app->bindIf(PersonalTokenResolver::class, NullPersonalTokenResolver::class);
         $this->app->singleton(OAuthHttp::class);
     }
 
     public function boot(): void
     {
+        $this->app->make(Router::class)->aliasMiddleware('lnx.api', AuthorizeApi::class);
+
         /** @var int $ttl */
         $ttl = config('lnx-oauth.token_ttl_minutes', 60);
         Passport::tokensExpireIn(now()->addMinutes($ttl));
