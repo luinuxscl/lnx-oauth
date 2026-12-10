@@ -1,0 +1,49 @@
+<?php
+
+namespace Luinuxscl\LnxOAuth;
+
+use App\Support\Packages\PackageRegistry;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
+use Laravel\Passport\PassportServiceProvider;
+use ReflectionClass;
+
+/**
+ * Proveedor del módulo OAuth 2 (client credentials) sobre Laravel Passport 13.
+ */
+class LnxOAuthServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/lnx-oauth.php', 'lnx-oauth');
+
+        Passport::ignoreRoutes();
+    }
+
+    public function boot(): void
+    {
+        /** @var int $ttl */
+        $ttl = config('lnx-oauth.token_ttl_minutes', 60);
+        Passport::tokensExpireIn(now()->addMinutes($ttl));
+
+        $this->app->make(PackageRegistry::class)->register('lnx-oauth', [
+            'name' => 'luinuxscl/lnx-oauth',
+            'label' => 'lnx-oauth::oauth.package.label',
+            'description' => 'lnx-oauth::oauth.package.description',
+            'repository' => 'luinuxscl/lnx-oauth',
+            'url' => 'https://github.com/luinuxscl/lnx-oauth',
+        ]);
+
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'lnx-oauth');
+
+        // Passport 13 only publishes its migrations and does not load them automatically.
+        $passportMigrations = dirname((string) (new ReflectionClass(PassportServiceProvider::class))->getFileName()).'/../database/migrations';
+
+        $this->loadMigrationsFrom([
+            $passportMigrations,
+            __DIR__.'/../database/migrations',
+        ]);
+
+        $this->loadRoutesFrom(__DIR__.'/../routes/oauth.php');
+    }
+}
