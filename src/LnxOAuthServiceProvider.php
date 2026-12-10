@@ -6,8 +6,8 @@ use App\Support\Packages\PackageRegistry;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportServiceProvider;
-use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
 use Luinuxscl\LnxOAuth\Http\OAuthHttp;
+use Luinuxscl\LnxOAuth\Scopes\ScopeRegistry;
 use ReflectionClass;
 
 /**
